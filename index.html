@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="description" content="Tharlyan Player — reprodutor de áudio com equalizador profissional.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon.png">
+<link rel="apple-touch-icon" href="./assets/icon.png">
+<link rel="stylesheet" href="./style.css">
+<title>Tharlyan Player</title>
+</head>
+<body>
+<main id="app">
+  <header class="brand">THARLYAN PLAYER</header>
+  <section class="main-panels">
+    <aside class="master panel">
+      <div class="master-head"><span>◖))</span> MASTER</div>
+      <div class="master-body">
+        <div class="fader-wrap">
+          <div class="scale" id="dbScale"></div>
+          <input id="masterFader" class="vertical-fader" type="range" min="-50" max="10" step="1" value="0" aria-label="Volume master">
+        </div>
+        <div class="meters"><div class="meter" id="meterL"></div><div class="meter" id="meterR"></div></div>
+      </div>
+      <div class="db-value"><strong id="dbText">0</strong><small> dB</small></div>
+    </aside>
+
+    <section class="player panel">
+      <div class="status"><span class="usb"><i></i> MÚSICAS</span><span class="online"><i id="onlineDot"></i><b id="onlineText">PRONTO</b></span></div>
+      <div class="artwork" id="artwork"><div class="bars-icon"><i></i><i></i><i></i></div></div>
+      <div class="folder-nav"><button id="prevFolder" aria-label="Pasta anterior">‹</button><span id="folderName">SEM PASTA</span><button id="nextFolder" aria-label="Próxima pasta">›</button></div>
+      <div class="track-title"><div id="trackTitle">NENHUMA MÚSICA</div><button id="favoriteCurrent" aria-label="Favoritar">♡</button></div>
+      <div class="artist" id="trackArtist">TOQUE EM ARQUIVOS</div>
+      <div class="seek-area"><input id="seek" type="range" min="0" max="100" value="0"><div><span id="currentTime">00:00</span><span id="duration">00:00</span></div></div>
+      <button class="files-button" id="openLibrary">▱ &nbsp; ARQUIVOS</button>
+    </section>
+  </section>
+
+  <nav class="transport">
+    <button class="control" id="shuffle" aria-label="Aleatório">⤨</button>
+    <button class="control" id="previous" aria-label="Anterior">|◀</button>
+    <button class="play-control" id="play" aria-label="Reproduzir">▶</button>
+    <button class="control" id="next" aria-label="Próxima">▶|</button>
+    <button class="control" id="repeat" aria-label="Repetir">↻</button>
+  </nav>
+
+  <nav class="bottom-tiles">
+    <button class="tile" data-sheet="eq"><span>☷</span>EQ</button>
+    <button class="tile" data-sheet="analyzer"><span>▥</span>ANALISADOR</button>
+    <button class="tile" data-sheet="settings"><span>⚙</span>CONFIG</button>
+  </nav>
+</main>
+
+<section class="sheet hidden" id="librarySheet">
+  <div class="sheet-head"><button class="back" data-close="librarySheet">‹</button><b>Arquivos</b><button id="addFiles" class="plus">＋</button></div>
+  <input id="audioInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.aiff,.flac,.ogg,.opus" multiple hidden>
+  <input id="folderInput" type="file" accept="audio/*" webkitdirectory multiple hidden>
+  <div class="tabs" id="libraryTabs">
+    <button class="selected" data-tab="tracks">Músicas</button><button data-tab="folders">Pastas</button><button data-tab="playlists">Playlists</button><button data-tab="favorites">Favoritos</button>
+  </div>
+  <div class="list-actions"><button id="playAll">▶ Tocar</button><button id="shuffleAll">⤨ Aleatório</button></div>
+  <div class="library-content" id="libraryContent"></div>
+</section>
+
+<section class="sheet hidden" id="eqSheet">
+  <div class="sheet-head"><button class="back" data-close="eqSheet">‹</button><b>Equalizador</b><span class="sheet-spacer"></span></div>
+  <div class="eq-wrap">
+    <div class="eq-head"><div><b>EQ</b> <span>MASTER</span></div><div><button class="eq-button" id="bypass">BYPASS</button><button class="eq-button" id="resetEQ">RESET</button></div></div>
+    <div class="eq-graph" id="eqGraph"><canvas id="eqCanvas"></canvas><div id="eqMarkers"></div></div>
+    <div class="eq-params">
+      <div class="param-row param-labels"><span></span><b>HP</b><b>LP</b><b>LOW</b><b>L MID</b><b>H MID</b><b>HIGH</b></div>
+      <div class="param-row" id="freqRow"><span>FREQ</span></div>
+      <div class="param-row" id="gainRow"><span>GAIN<br>FILTER</span></div>
+      <div class="param-row" id="qRow"><span>Q<br>SLOPE</span></div>
+    </div>
+    <p class="eq-hint">Arraste os pontos no gráfico ou deslize o dedo sobre os valores.</p>
+  </div>
+</section>
+
+<section class="sheet hidden" id="analyzerSheet">
+  <div class="sheet-head"><button class="back" data-close="analyzerSheet">‹</button><b>ANALISADOR</b></div>
+  <canvas id="spectrum"></canvas>
+  <div class="analyzer-db"><span id="anL">L -80 dB</span><span id="anR">R -80 dB</span></div>
+</section>
+
+<section class="sheet hidden" id="settingsSheet">
+  <div class="sheet-head"><button class="back" data-close="settingsSheet">‹</button><b>Config</b></div>
+  <div class="settings">
+    <h3>Transições</h3>
+    <label>Fade in/out: <output id="fadeOut">0.8 s</output><input id="fade" type="range" min="0" max="5" step=".1" value=".8"></label>
+    <label id="crossLabel">Crossfade: desligado<input id="crossfade" type="range" min="0" max="12" step=".5" value="0"></label>
+    <h3>Tela</h3><label class="toggle-line">Manter a tela ligada <input id="keepAwake" type="checkbox" checked></label>
+    <h3>Saída de áudio</h3><p>Bluetooth e AirPlay são controlados pelo iPhone, iPad ou navegador.</p>
+    <h3>Sobre</h3><p>Tharlyan Player 1.0 · PWA</p>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Tharlyan Player",
+  "short_name": "Tharlyan",
+  "description": "Reprodutor de áudio com equalizador",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050608",
+  "theme_color": "#090a0d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./assets/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
